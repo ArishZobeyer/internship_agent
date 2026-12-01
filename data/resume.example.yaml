@@ -1,0 +1,57 @@
+# MASTER RESUME — copy to data/resume.yaml and fill in. **double asterisks** = bold on the PDF.
+# The tailor may only reorder, select, and rephrase what is in here; rewrites that add
+# numbers or technologies not present in this file are rejected.
+
+name: Jane Doe
+contact:
+  - Toronto, ON
+  - text: jane.doe@example.com
+    url: mailto:jane.doe@example.com
+  - text: github.com/your-handle
+    url: https://github.com/your-handle
+  - text: linkedin.com/in/your-handle
+    url: https://linkedin.com/in/your-handle
+
+education:
+  - id: uni
+    school: University of Example
+    location: Toronto, ON
+    degree: BSc in Computer Science
+    dates: Sept 2025 – May 2029
+    bullets: []
+
+experience:
+  - id: acme
+    heading: Software Engineering Intern
+    subheading: Acme Corp
+    dates: May 2026 – Aug 2026
+    tags: [swe, python]
+    bullets:
+      - id: acme-api
+        text: Reduced p95 API latency **30%** by adding a **Redis** cache in front of a **Python** service.
+      - id: acme-tests
+        text: Raised test coverage from 40% to **75%** by writing **pytest** suites for the billing module.
+
+projects:
+  - id: demo
+    name: Demo Project
+    stack: Python, Flask, React
+    tags: [swe, fullstack]
+    bullets:
+      - id: demo-app
+        text: Built a **full-stack app** (**Flask** REST API + **React** frontend) used by 200+ students.
+
+# Extra true bullets not on the default PDF (set parent to an entry id).
+bullet_bank: []
+
+skills:
+  - label: Languages
+    items: [Python, JavaScript, SQL]
+  - label: Frameworks
+    items: [Flask, React]
+  - label: Tools
+    items: [Git, Docker, Redis, pytest]
+
+publications: []
+
+section_order: [education, experience, projects, skills, publications]

@@ -1,0 +1,44 @@
+# What to hunt for. Edit freely — the server re-reads this on every call.
+
+term: Summer 2027
+duration_months: 4            # postings that say 8/12/16-month get flagged
+
+categories:                   # SimplifyJobs categories to include
+  - Software
+  - Software Engineering
+  - AI/ML/Data
+  - Data Science, AI & Machine Learning
+  # - Quant                   # uncomment to include quant roles
+
+# A posting matches if ANY of its locations contains ANY of these strings (case-insensitive).
+locations:
+  - Canada
+  - ", ON"
+  - ", BC"
+  - ", QC"
+  - Remote
+  # - USA                     # uncomment to include US roles (sponsorship/J-1 flags still apply)
+
+# Postings whose degree list contains ONLY these get dropped (you're undergrad).
+exclude_degree_only: [Master's, PhD, MBA]
+
+# Title keywords that disqualify a posting.
+exclude_title_keywords: [senior, staff, principal, manager, phd, "master's", mba, "new grad", hardware, firmware, asic, fpga]
+
+# Extra ATS boards to scan directly (catches postings before SimplifyJobs lists them).
+# The server also auto-builds a watchlist from companies that have posted Canadian SWE/ML/Data
+# internships before. Format: greenhouse:<slug> | lever:<slug> | ashby:<slug>
+extra_ats_boards:
+  - ashby:cohere
+  - ashby:wealthsimple
+  - ashby:1password
+  - greenhouse:internshiplist2000   # Geotab
+  - greenhouse:stackadapt-confidential
+  - lever:altaml
+auto_watchlist_size: 40       # top N companies from SimplifyJobs history; 0 to disable
+
+# Fit scoring
+min_fit_score: 45             # find_jobs hides postings below this (0–100)
+
+# Where tailored resumes go (relative to the project folder or absolute)
+output_dir: output

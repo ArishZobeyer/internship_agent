@@ -1,0 +1,10 @@
+data/tracker.db
+data/cache/
+output/
+tracker.csv
+__pycache__/
+.venv/
+*.egg-info/
+# personal data — copy the *.example.yaml files to create these
+data/resume.yaml
+data/profile.yaml

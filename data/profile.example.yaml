@@ -1,0 +1,33 @@
+# Facts Claude uses to fill application forms. Fill in every TODO before your first apply session —
+# Claude will NOT guess these, it'll stop and ask.
+
+first_name: Jane
+last_name: Doe
+email: jane.doe@example.com
+phone: TODO
+location: Toronto, ON, Canada
+linkedin: https://linkedin.com/in/your-handle
+github: https://github.com/your-handle
+website: ""
+
+school: University of Toronto
+degree: Bachelor of Science, Computer Science
+graduation: May 2029
+gpa: TODO                     # or "prefer not to say"
+year_of_study_summer_2027: TODO   # e.g. "2nd year completed"
+
+availability: Summer 2027, 4 months (May – Aug 2027)
+enrolled_in_coop_program: TODO    # yes/no — many Canadian postings require it
+legally_authorized_canada: TODO   # yes/no + details (e.g. study permit / PGWP-eligible)
+needs_sponsorship_canada: TODO
+legally_authorized_us: TODO
+needs_sponsorship_us: TODO
+
+# Voluntary self-ID questions: Claude always picks "decline to answer" unless you put an answer here.
+eeo: {}
+
+# Reusable answers. Claude adapts these per company rather than pasting verbatim.
+answers:
+  how_did_you_hear: Online job board
+  why_internship: ""
+  proudest_project: ""
