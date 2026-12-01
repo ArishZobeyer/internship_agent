@@ -8,3 +8,4 @@ __pycache__/
 # personal data — copy the *.example.yaml files to create these
 data/resume.yaml
 data/profile.yaml
+data/cover_letter_example.md

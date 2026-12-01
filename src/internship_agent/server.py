@@ -64,11 +64,13 @@ Workflow:
 4. For each pick: get_master_resume, then tailor_resume with a plan (only when the job actually warrants it —
    if the default resume already fits, call tailor_resume with an empty plan to get a clean copy).
 5. get_application_kit → draft answers to the form's custom questions, save_answers.
+   If the posting asks for a cover letter (or Arish asks), write_cover_letter in his voice — see the kit's
+   cover_letter_guide and data/cover_letter_example.md.
 6. If a browser tool is available, open the posting and fill the form from the kit. NEVER click the final
    Submit/Apply button — Arish reviews and submits himself. Then update_application(status='applied').
 
 Hard rules:
-- Never invent experience, numbers, skills, or dates. Rewrites may only rephrase what's in resume.yaml;
+- Never invent experience, numbers, skills, or dates (resume AND cover letter). Rewrites may only rephrase what's in resume.yaml;
   the server rejects new numbers/technologies. If a job needs something he doesn't have, say so.
 - Never guess profile facts (work authorization, GPA, phone, co-op enrolment). If profile.yaml has TODO, ask.
 - Voluntary self-identification (EEO) questions: 'decline to answer' unless profile.yaml says otherwise.
@@ -161,6 +163,26 @@ def set_job_description(job_id: str, description: str) -> dict:
 
 
 @mcp.tool()
+def add_job(company: str, title: str, url: str = "", description: str = "",
+            locations: list[str] | None = None) -> dict:
+    """Track a job that find_jobs didn't surface (e.g. Arish pastes a link or a JD from LinkedIn).
+    If description is empty and url is given, the server tries to fetch it. Returns the job with its fit score."""
+    import hashlib
+    jid = "manual:" + hashlib.sha1(f"{company}|{title}|{url}".lower().encode()).hexdigest()[:12]
+    if not store.get(jid):
+        store.upsert([{"id": jid, "source": "manual", "company": company, "title": title, "url": url,
+                       "locations": locations or [], "track": jobs.classify_track(title) or "swe",
+                       "category": None, "degrees": [], "date_posted": int(time.time()),
+                       "description": description or None}])
+        if not store.get(jid):        # same company+title already tracked
+            hit = store.find(title)
+            return {"note": "already tracked", "matches": [_brief(h) for h in hit if h["company"].lower() == company.lower()]}
+    if description:
+        store.set_description(jid, description)
+    return score_jobs([jid])["results"][0]
+
+
+@mcp.tool()
 def get_job(job_id_or_search: str, include_description: bool = True) -> dict:
     """Look up a tracked job by id, or search by company/title text."""
     j = store.get(job_id_or_search)
@@ -187,13 +209,18 @@ def get_master_resume() -> dict:
             "include_publications": "bool",
         },
         "tailoring_guidance": [
-            "Only tailor when it changes something: lead with the most relevant entry, reorder bullets so the "
-            "JD's core skills come first, re-bold the JD's keywords, reorder skills so JD stack leads.",
-            "Rephrasing is allowed to mirror the JD's vocabulary for things he actually did "
-            "(e.g. 'evaluation dataset' → 'evaluation benchmark'). No new numbers, tools, or claims.",
-            "Must stay one page. ~230 plain chars ≈ 2 lines. Dropping a weak bullet beats cramming.",
-            "Keep experience reverse-chronological. For SWE roles you can move Projects above Experience; "
-            "for ML/Data lead each entry with its most ML-heavy bullet.",
+            "Only tailor when it changes something. Levers, in order of value: (1) swap the 3 projects for the most "
+            "relevant ones, including include_by_default=false projects (e.g. internship-agent for AI/agents/LLM "
+            "tooling roles, rl-agent for ML research, yt-sentiment for data/NLP); (2) swap in bullet_bank variants "
+            "that fit the JD better; (3) reorder bullets so the JD's core skills come first; (4) re-bold the JD's "
+            "keywords; (5) reorder skills so the JD's stack leads, adding skills_bank items the JD asks for.",
+            "Rephrasing may mirror the JD's vocabulary for things he actually did. No new numbers, tools or claims "
+            "— the server rejects them.",
+            "House style: exactly bullets_per_entry (3) bullets per role and project; Skills directly under "
+            "Education; company name only; keep experience reverse-chronological; Google XYZ bullets "
+            "(accomplished X, measured by Y, by doing Z) with bolded keywords.",
+            "Must stay one page. ~200 plain chars ≈ 2 lines at this size. Shorter beats cramming.",
+            "If his real experience doesn't cover a core JD requirement, say so rather than stretching.",
         ],
     }
 
@@ -245,6 +272,19 @@ def get_application_kit(job_id: str) -> dict:
         "fit": j.get("fit"),
         "description": (j.get("description") or "")[:12000],
         "recent_saved_answers": {p.parent.name: p.read_text()[:3000] for p in prior},
+        "cover_letter_example": (DATA / "cover_letter_example.md").read_text(encoding="utf-8")
+        if (DATA / "cover_letter_example.md").exists() else None,
+        "cover_letter_guide": [
+            "Structure (from his KPMG letter): 1) who he is + the exact role + one-line hook; 2) a bold '## ' "
+            "heading naming the single most relevant project/experience, then 2–3 short paragraphs with italic "
+            "lead-ins (*What I built.* / *My contribution.* / *What I learned.*); 3) one paragraph tying in his "
+            "other relevant work; 4) why this company/team specifically, and what he'd bring; 5) thanks + GitHub "
+            "link + ask for interview.",
+            "Pick the anchor project for the role: internship-agent for AI/agents/tooling, Noverse/TMI for LLM "
+            "evaluation & benchmarking, Hero for ML research/RAG, EPL predictor for SWE/full-stack/ML.",
+            "Plain, specific, honest. Bold only company names/key systems. 380–480 words; one page.",
+            "Be candid about Claude Code use on the internship agent (he designed, reviewed and tested it).",
+        ],
         "drafting_rules": [
             "Answer in Arish's voice: direct, specific, no fluff. 80–150 words for 'why us' unless a limit is given.",
             "Tie one concrete thing he did (from resume) to one concrete thing about the company/team.",
@@ -269,13 +309,56 @@ def save_answers(job_id: str, answers: dict[str, str]) -> dict:
     j = store.get(job_id)
     if not j:
         return {"error": f"unknown job id {job_id}"}
-    folder = Path(j["resume_path"]).parent if j.get("resume_path") else \
-        HOME / _cfg().get("output_dir", "output") / re.sub(r"[^A-Za-z0-9]+", "_", f"{j['company']}_{j['title']}")[:70]
+    folder = _job_folder(j)
     folder.mkdir(parents=True, exist_ok=True)
     md = f"# {j['company']} — {j['title']}\n{j['url']}\n\n" + \
          "\n\n".join(f"## {q}\n{a}" for q, a in answers.items())
     (folder / "answers.md").write_text(md, encoding="utf-8")
     return {"saved": str(folder / "answers.md")}
+
+
+@mcp.tool()
+def write_cover_letter(job_id: str, re_line: str, paragraphs: list[str], recipient: list[str] | None = None,
+                       salutation: str = "Dear Hiring Team,", date: str | None = None) -> dict:
+    """Render a one-page cover letter in Arish's house style (matches his KPMG letter).
+
+    paragraphs: body paragraphs in order. Markup: **bold**, *italic* (use for lead-ins like
+    '*What I built.*'), [text](url). A paragraph starting with '## ' becomes a bold sub-heading line.
+    recipient: lines under the date, e.g. ['KPMG in Canada – AI Lab, Toronto'].
+    re_line: e.g. 'AI Builder Intern/Co-op (May – August 2027)'.
+    Any number in the body that isn't in his resume or the job posting is rejected.
+    """
+    j = store.get(job_id)
+    if not j:
+        return {"error": f"unknown job id {job_id}"}
+    master = _resume()
+    body = " ".join(paragraphs)
+    known = tailor.flat_text(master) + " " + (j.get("description") or "") + " " + j["title"] + " " + re_line
+    known_nums = tailor._nums(known)
+    bad = sorted(n for n in tailor._nums(tailor.plain(body)) - known_nums
+                 if not re.fullmatch(r"20\d\d", n))
+    if bad:
+        return {"ok": False, "errors": [f"numbers not backed by resume or posting: {bad}"],
+                "hint": "Remove or correct them. Nothing was written."}
+    now = datetime.now()
+    L = {"date": date or f"{now:%B} {now.day}, {now.year}",
+         "recipient": recipient or [j["company"]], "re": re_line,
+         "salutation": salutation, "paragraphs": paragraphs, "closing": "Sincerely,"}
+    folder = _job_folder(j)
+    fname = re.sub(r"\s+", "_", master["name"]) + "_Cover_Letter.pdf"
+    pdf, pages, engine = tailor.render_letter(master, L, folder / fname)
+    if pages > 1:
+        return {"ok": False, "pdf": str(pdf), "pages": pages,
+                "errors": [f"Letter is {pages} pages — cut ~{(pages - 1) * 150} words and retry."]}
+    (folder / "cover_letter.md").write_text("\n\n".join(paragraphs), encoding="utf-8")
+    return {"ok": True, "pdf": str(pdf), "pages": 1, "renderer": engine, "words": len(tailor.plain(body).split())}
+
+
+def _job_folder(j: dict) -> Path:
+    if j.get("resume_path"):
+        return Path(j["resume_path"]).parent
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", f"{j['company']}_{j['title']}").strip("_")[:70]
+    return HOME / _cfg().get("output_dir", "output") / slug
 
 
 # ---------------------------------------------------------------- tracking

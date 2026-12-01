@@ -12,13 +12,28 @@ contact:
   - text: linkedin.com/in/your-handle
     url: https://linkedin.com/in/your-handle
 
+bullets_per_entry: 2      # house style: same number of bullets per role/project (warned if not)
+
 education:
   - id: uni
     school: University of Example
-    location: Toronto, ON
     degree: BSc in Computer Science
-    dates: Sept 2025 – May 2029
-    bullets: []
+    dates: "Graduation: May 2029"
+    location: Toronto, ON
+    bullets:
+      - id: uni-coursework
+        text: "**Relevant Coursework**: Data Structures & Algorithms, Software Design, Databases"
+
+skills:
+  - label: Languages
+    items: [Python, JavaScript, SQL]
+  - label: Frameworks
+    items: [Flask, React]
+  - label: Tools
+    items: [Git, Docker, Redis, pytest]
+
+# True skills not shown by default; the tailor may surface them when a job asks.
+skills_bank: [Pandas, Linux]
 
 experience:
   - id: acme
@@ -40,18 +55,23 @@ projects:
     bullets:
       - id: demo-app
         text: Built a **full-stack app** (**Flask** REST API + **React** frontend) used by 200+ students.
+      - id: demo-cache
+        text: Cut response time **40%** by caching hot queries in **Redis**.
+
+  - id: extra
+    include: false          # not on the default PDF; tailor swaps it in when relevant
+    name: Extra Project
+    stack: Python, Pandas
+    tags: [data]
+    bullets:
+      - id: extra-1
+        text: Analyzed **10,000+** rows with **Pandas** to find churn drivers.
+      - id: extra-2
+        text: Presented findings to a student club board.
 
 # Extra true bullets not on the default PDF (set parent to an entry id).
 bullet_bank: []
 
-skills:
-  - label: Languages
-    items: [Python, JavaScript, SQL]
-  - label: Frameworks
-    items: [Flask, React]
-  - label: Tools
-    items: [Git, Docker, Redis, pytest]
-
 publications: []
 
-section_order: [education, experience, projects, skills, publications]
+section_order: [education, skills, experience, projects]

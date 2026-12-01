@@ -35,7 +35,7 @@ TECH: dict[str, str] = {
     "Reinforcement Learning": r"reinforcement learning|\brl\b", "Deep Learning": r"deep learning|neural net",
     "Machine Learning": r"machine learning|\bml\b", "Statistics": r"statistic|hypothesis test|a/b test",
     "Data Visualization": r"visuali[sz]ation|dashboards?", "ETL": r"\betl\b|data pipelines?",
-    "Agents": r"\bagents?\b|agentic", "Fine-tuning": r"fine-?tun", "Unit Testing": r"unit[- ]test|testing",
+    "Agents": r"\bagents?\b|agentic", "MCP": r"\bmcp\b|model context protocol", "Fine-tuning": r"fine-?tun", "Unit Testing": r"unit[- ]test|testing",
     "Distributed Systems": r"distributed systems", "Data Structures & Algorithms": r"data structures|algorithms",
 }
 # Conceptual terms (not specific tools): a rewrite may use these on any entry as long as the
