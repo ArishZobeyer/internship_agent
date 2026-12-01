@@ -263,10 +263,13 @@ def resume_reportlab(r: dict, out_pdf: Path) -> None:
     item = ParagraphStyle("i", parent=body, leftIndent=17, bulletIndent=7, bulletFontSize=8)
     W = letter[0] - 1.0 * inch
 
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
     def row(left, right, lf, rf, size):
+        rw = min(W * 0.55, stringWidth(right or "", rf, size) + 4) if right else 1
         t = Table([[Paragraph(f'<font name="{lf}" size="{size}">{x(left)}</font>', body),
                     Paragraph(f'<para align="right"><font name="{rf}" size="{size}">{x(right)}</font></para>', body)]],
-                  colWidths=[W * 0.72 - 7, W * 0.28 - 7])
+                  colWidths=[W - 7 - rw, rw])
         t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5)]))
         t.hAlign = "RIGHT"
